@@ -1,0 +1,40 @@
+name: Deploy GV Tours and Travels Website
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Fetch latest index.html
+        run: |
+          mkdir -p _site
+          curl -fsSL "https://airtap.ai/files/8172cc376e4ae390f699f7a563e7e3bc43a39a1531fc24a44691eb0a23bc11b2/blob_vgHLXmv8OB94bWN653eK2tDzDuQU/index.html" -o _site/index.html
+          test -s _site/index.html
+          grep -q "GV Tours" _site/index.html
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
